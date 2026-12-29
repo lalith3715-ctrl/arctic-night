@@ -1080,7 +1080,8 @@
           objective.innerHTML = "You made it through the whiteout <span>The cabin is warm. Take a moment to recover.</span>";
           if (warmth >= 99) finish(true);
         } else {
-          warmth = Math.max(0, warmth - (keys.has("Shift") ? 3.9 : 2.6) * delta);
+          const coldMultiplier = LEVELS[selectedLevel].coldRate;
+          warmth = Math.max(0, warmth - (keys.has("Shift") ? 3.9 : 2.6) * coldMultiplier * delta);
           condition.textContent = warmth < 30 ? "FREEZING" : "EXPOSED";
           objective.innerHTML = "Find the ranger's cabin <span>Follow the warm light through the trees</span>";
         }
