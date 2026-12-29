@@ -625,6 +625,8 @@
       let height = 0;
       let pixelRatio = 1;
       let trees = [];
+      let rocks = [];
+      let icePatches = [];
       let started = false;
       let paused = true;
       let ended = false;
@@ -651,6 +653,8 @@
         player = { x: worldWidth * .22, y: worldHeight * .72, vx: 0, vy: 0, facing: 1, walkCycle: 0, moving: false, sprinting: false };
         cabin = { x: worldWidth * .77, y: worldHeight * .29 };
         trees = makeTrees();
+        rocks = makeRocks();
+        icePatches = makeIcePatches();
         flakes.length = 0;
         for (let i = 0; i < 100; i++) flakes.push(makeFlake(true));
       }
@@ -661,6 +665,90 @@
           value = (value * 1664525 + 1013904223) >>> 0;
           return value / 4294967296;
         };
+      }
+
+      function makeRocks() {
+        const random = randomGenerator(8821);
+        const result = [];
+        for (let i = 0; i < 65; i++) {
+          const x = 60 + random() * (worldWidth - 120);
+          const y = 60 + random() * (worldHeight - 120);
+          if (Math.hypot(x - cabin.x, y - cabin.y) < 130) continue;
+          result.push({
+            x,
+            y,
+            rx: 12 + random() * 16,
+            ry: 8 + random() * 10,
+            tilt: (random() - 0.5) * 0.4
+          });
+        }
+        return result.sort((a, b) => a.y - b.y);
+      }
+
+      function makeIcePatches() {
+        const random = randomGenerator(3109);
+        const result = [];
+        for (let i = 0; i < 24; i++) {
+          const x = 90 + random() * (worldWidth - 180);
+          const y = 90 + random() * (worldHeight - 180);
+          if (Math.hypot(x - cabin.x, y - cabin.y) < 140) continue;
+          result.push({
+            x,
+            y,
+            rx: 34 + random() * 52,
+            ry: 18 + random() * 26,
+            angle: (random() - 0.5) * 0.5
+          });
+        }
+        return result;
+      }
+
+      function drawIcePatch(patch) {
+        ctx.save();
+        ctx.translate(patch.x, patch.y);
+        ctx.rotate(patch.angle);
+        const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, patch.rx);
+        grad.addColorStop(0, "rgba(182, 224, 238, .48)");
+        grad.addColorStop(0.7, "rgba(130, 186, 210, .32)");
+        grad.addColorStop(1, "rgba(130, 186, 210, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, patch.rx, patch.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle animated ice glint
+        const glint = 0.18 + Math.sin(elapsed * 2.2 + patch.x * 0.01) * 0.1;
+        ctx.strokeStyle = `rgba(236, 249, 255, ${glint})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-patch.rx * 0.45, -patch.ry * 0.2);
+        ctx.lineTo(patch.rx * 0.25, patch.ry * 0.15);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawRock(rock) {
+        ctx.save();
+        ctx.translate(rock.x, rock.y);
+        ctx.rotate(rock.tilt);
+        // Shadow
+        ctx.fillStyle = "rgba(13, 23, 27, .28)";
+        ctx.beginPath();
+        ctx.ellipse(2, rock.ry * 0.55, rock.rx * 1.05, rock.ry * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rock body
+        ctx.fillStyle = "#3c4b57";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rock.rx, rock.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Snow cap
+        ctx.fillStyle = "#dce8ea";
+        ctx.beginPath();
+        ctx.ellipse(-rock.rx * 0.1, -rock.ry * 0.35, rock.rx * 0.78, rock.ry * 0.52, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       function makeTrees() {
@@ -738,6 +826,8 @@
           ctx.ellipse(x, y, 15 + random() * 65, 2 + random() * 10, -.08, 0, Math.PI * 2);
           ctx.fill();
         }
+        icePatches.forEach(drawIcePatch);
+        rocks.forEach(drawRock);
         trees.forEach(drawTree);
         drawCabin();
         drawPlayer();
