@@ -755,6 +755,7 @@
       let timeRemaining = NIGHT_DURATION;
       let score = 0;
       let health = 100;
+      let tutorialStep = 0;
       let warmth = 100;
       let stamina = 100;
       let player = { x: 0, y: 0, vx: 0, vy: 0, facing: 1, walkCycle: 0, moving: false, sprinting: false };
@@ -1336,7 +1337,10 @@
           stamina = Math.min(100, stamina + 18 * delta);
           if (warmth >= 35) health = Math.min(100, health + 2.5 * delta);
           condition.textContent = "WARMING";
-          objective.innerHTML = "Rest by the heat <span>Recovering body warmth before heading back out</span>";
+          if (selectedLevel === 0 && tutorialStep === 1) tutorialStep = 2;
+          objective.innerHTML = selectedLevel === 0 && tutorialStep === 2
+            ? "Campfire found! <span>Now follow the warm light to the Ranger's Cabin</span>"
+            : "Rest by the heat <span>Recovering body warmth before heading back out</span>";
         } else {
           const coldMultiplier = LEVELS[selectedLevel].coldRate;
           warmth = Math.max(0, warmth - (keys.has("Shift") ? 3.9 : 2.6) * coldMultiplier * delta);
@@ -1345,7 +1349,20 @@
             health = Math.max(0, health - freezeDamage * delta);
           }
           condition.textContent = warmth < 25 ? "HYPOTHERMIA" : warmth < 40 ? "FREEZING" : "EXPOSED";
-          objective.innerHTML = "Find the ranger's cabin <span>Follow the warm light through the trees</span>";
+          if (selectedLevel === 0) {
+            if (tutorialStep === 0 && Math.hypot(player.x - worldWidth * 0.22, player.y - worldHeight * 0.72) > 55) {
+              tutorialStep = 1;
+            }
+            if (tutorialStep === 0) {
+              objective.innerHTML = "Tutorial 1/3 · Movement <span>Use WASD or Arrow keys to move through the snow</span>";
+            } else if (tutorialStep === 1) {
+              objective.innerHTML = "Tutorial 2/3 · Temperature <span>Your warmth is dropping — find a glowing campfire</span>";
+            } else {
+              objective.innerHTML = "Tutorial 3/3 · Shelter <span>Follow the warm light to the Ranger's Cabin</span>";
+            }
+          } else {
+            objective.innerHTML = "Find the ranger's cabin <span>Follow the warm light through the trees</span>";
+          }
         }
         stamina = Math.max(0, Math.min(100, stamina + (sprinting ? -28 : 15) * delta));
         healthBar.style.width = `${health}%`;
@@ -1431,6 +1448,7 @@
         warmth = 100;
         stamina = 100;
         elapsed = 0;
+        tutorialStep = 0;
         survivalTimer.textContent = formatTime(timeRemaining);
         scoreValue.textContent = "0";
         heatSources.forEach((s) => { s.discovered = false; });
