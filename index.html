@@ -383,6 +383,129 @@
       .bottom-hint { display: none; }
     }
 
+    .menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .menu-actions .start-button {
+      margin-top: 0;
+    }
+
+    .menu-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border: 1px solid rgba(220, 238, 244, .28);
+      border-radius: 999px;
+      background: rgba(12, 26, 42, .62);
+      color: #d7e6ea;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+
+    .menu-button:hover {
+      border-color: rgba(220, 238, 244, .65);
+      background: rgba(20, 42, 66, .78);
+      transform: translateY(-1px);
+    }
+
+    .menu-button.is-danger:hover {
+      border-color: rgba(232, 136, 136, .65);
+      color: #ffd6d6;
+    }
+
+    .menu-panel {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border: 1px solid rgba(220, 238, 244, .2);
+      border-radius: 16px;
+      background: rgba(8, 19, 32, .82);
+      backdrop-filter: blur(12px);
+      display: none;
+    }
+
+    .menu-panel.visible {
+      display: block;
+    }
+
+    .menu-panel h3 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #b8dce2;
+    }
+
+    .instructions-list {
+      margin: 0;
+      padding-left: 18px;
+      color: rgba(230, 241, 244, .84);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .level-card {
+      text-align: left;
+      padding: 12px;
+      border: 1px solid rgba(220, 238, 244, .2);
+      border-radius: 12px;
+      background: rgba(15, 32, 51, .65);
+      color: #eef5f6;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease;
+    }
+
+    .level-card:hover {
+      border-color: rgba(184, 220, 226, .6);
+    }
+
+    .level-card.is-selected {
+      border-color: #e8c488;
+      background: rgba(232, 196, 136, .14);
+    }
+
+    .level-card strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .level-card span {
+      display: block;
+      font-size: 11px;
+      color: rgba(230, 241, 244, .68);
+    }
+
+    .dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .dialog-actions .start-button {
+      margin-top: 0;
+    }
+
+    @media (max-width: 640px) {
+      .level-grid { grid-template-columns: 1fr; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
@@ -400,8 +523,39 @@
       <p class="eyebrow">A survival story</p>
       <h1 id="title">Arctic <span>Night</span></h1>
       <p class="description">The storm took the trail. The cold is closing in. Find the shelter before the last of your warmth disappears.</p>
-      <button class="start-button" id="start">Begin your journey <span class="arrow" aria-hidden="true">→</span></button>
-      <p class="intro-hint">Chapter one &nbsp;·&nbsp; A long way from home</p>
+      <div class="menu-actions">
+        <button class="start-button" id="start">Play <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="menu-button" id="level-select-btn" type="button">Levels</button>
+        <button class="menu-button" id="instructions-btn" type="button">Instructions</button>
+        <button class="menu-button is-danger" id="exit-btn" type="button">Exit</button>
+      </div>
+      <div class="menu-panel" id="level-panel" aria-label="Level selection">
+        <h3>Select Expedition</h3>
+        <div class="level-grid">
+          <button class="level-card is-selected" type="button" data-level="0">
+            <strong>01 · The First Whiteout</strong>
+            <span>Moderate cold · Standard wind</span>
+          </button>
+          <button class="level-card" type="button" data-level="1">
+            <strong>02 · Frozen Ridge</strong>
+            <span>Biting cold · Faster gusts</span>
+          </button>
+          <button class="level-card" type="button" data-level="2">
+            <strong>03 · Polar Storm</strong>
+            <span>Severe freeze · Heavy blizzard</span>
+          </button>
+        </div>
+      </div>
+      <div class="menu-panel" id="instructions-panel" aria-label="Play instructions">
+        <h3>Play Instructions</h3>
+        <ul class="instructions-list">
+          <li>Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or Arrow keys (or on-screen arrows).</li>
+          <li>Hold <kbd>Shift</kbd> to sprint, spending Stamina to cross open snow faster.</li>
+          <li>The freezing wind drains your Body Warmth—reach the glowing ranger's cabin before it hits 0%.</li>
+          <li>Press <kbd>Esc</kbd> anytime to pause.</li>
+        </ul>
+      </div>
+      <p class="intro-hint" id="selected-level-hint">Chapter one &nbsp;·&nbsp; The First Whiteout</p>
     </section>
 
     <section class="game-hud" id="hud" aria-label="Survival status">
@@ -429,7 +583,10 @@
         <p class="eyebrow" id="dialog-eyebrow">The storm can wait</p>
         <h2 id="dialog-title">Take a breath.</h2>
         <p id="dialog-copy">Your tracks will still be here when you're ready.</p>
-        <button class="start-button" id="resume">Continue <span class="arrow" aria-hidden="true">→</span></button>
+        <div class="dialog-actions">
+          <button class="start-button" id="resume">Continue <span class="arrow" aria-hidden="true">→</span></button>
+          <button class="menu-button" id="menu-return" type="button">Main Menu</button>
+        </div>
       </div>
     </section>
   </main>
@@ -442,6 +599,15 @@
       const hud = document.getElementById("hud");
       const overlay = document.getElementById("overlay");
       const startButton = document.getElementById("start");
+      const levelSelectBtn = document.getElementById("level-select-btn");
+      const instructionsBtn = document.getElementById("instructions-btn");
+      const exitBtn = document.getElementById("exit-btn");
+      const levelPanel = document.getElementById("level-panel");
+      const instructionsPanel = document.getElementById("instructions-panel");
+      const selectedLevelHint = document.getElementById("selected-level-hint");
+      const levelCards = document.querySelectorAll(".level-card");
+      const menuReturnBtn = document.getElementById("menu-return");
+      const chapterLabel = document.querySelector(".chapter");
       const pauseButton = document.getElementById("pause");
       const resumeButton = document.getElementById("resume");
       const warmthBar = document.getElementById("warmth-bar");
@@ -754,6 +920,52 @@
         resumeButton.setAttribute("aria-label", "Play again");
       }
 
+      const LEVELS = [
+        { name: "01 · The First Whiteout", chapter: "Field Journal · 01 / The Whiteout", hint: "Chapter one · The First Whiteout", coldRate: 1 },
+        { name: "02 · Frozen Ridge", chapter: "Field Journal · 02 / Frozen Ridge", hint: "Chapter two · Frozen Ridge", coldRate: 1.35 },
+        { name: "03 · Polar Storm", chapter: "Field Journal · 03 / Polar Storm", hint: "Chapter three · Polar Storm", coldRate: 1.75 }
+      ];
+      let selectedLevel = 0;
+
+      function selectLevel(index) {
+        selectedLevel = index;
+        const level = LEVELS[selectedLevel];
+        levelCards.forEach((card, i) => card.classList.toggle("is-selected", i === selectedLevel));
+        selectedLevelHint.textContent = level.hint;
+        chapterLabel.textContent = level.chapter;
+      }
+
+      function togglePanel(panel) {
+        const isOpen = panel.classList.contains("visible");
+        levelPanel.classList.remove("visible");
+        instructionsPanel.classList.remove("visible");
+        if (!isOpen) panel.classList.add("visible");
+      }
+
+      function returnToMenu() {
+        started = false;
+        paused = false;
+        ended = false;
+        world.classList.remove("is-playing");
+        hud.classList.remove("visible");
+        overlay.classList.remove("visible");
+        menuReturnBtn.style.display = "";
+        resumeButton.style.display = "";
+      }
+
+      function exitGame() {
+        window.close();
+        started = false;
+        paused = true;
+        ended = false;
+        overlay.classList.add("visible");
+        dialogEyebrow.textContent = "Expedition ended";
+        dialogTitle.textContent = "Stay warm out there.";
+        dialogCopy.textContent = "You can close this browser tab to exit, or return to the main menu.";
+        resumeButton.style.display = "none";
+        menuReturnBtn.style.display = "";
+      }
+
       function startGame() {
         started = true;
         paused = false;
@@ -761,6 +973,10 @@
         warmth = 100;
         stamina = 100;
         elapsed = 0;
+        levelPanel.classList.remove("visible");
+        instructionsPanel.classList.remove("visible");
+        resumeButton.style.display = "";
+        menuReturnBtn.style.display = "";
         player = { x: worldWidth * .22, y: worldHeight * .72 };
         world.classList.add("is-playing");
         hud.classList.add("visible");
@@ -793,6 +1009,13 @@
       }
 
       startButton.addEventListener("click", startGame);
+      levelSelectBtn.addEventListener("click", () => togglePanel(levelPanel));
+      instructionsBtn.addEventListener("click", () => togglePanel(instructionsPanel));
+      exitBtn.addEventListener("click", exitGame);
+      menuReturnBtn.addEventListener("click", returnToMenu);
+      levelCards.forEach((card) => {
+        card.addEventListener("click", () => selectLevel(Number(card.dataset.level)));
+      });
       pauseButton.addEventListener("click", pauseGame);
       resumeButton.addEventListener("click", () => {
         if (ended) startGame();
