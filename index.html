@@ -751,6 +751,7 @@
       let supplies = [];
       let snowstorms = [];
       let coldZones = [];
+      let movingObstacles = [];
       let started = false;
       let paused = true;
       let ended = false;
@@ -789,6 +790,7 @@
         supplies = makeSupplies();
         snowstorms = makeSnowstorms();
         coldZones = makeColdZones();
+        movingObstacles = makeMovingObstacles();
         flakes.length = 0;
         for (let i = 0; i < 100; i++) flakes.push(makeFlake(true));
       }
@@ -834,6 +836,37 @@
           });
         }
         return result;
+      }
+
+      function makeMovingObstacles() {
+        const random = randomGenerator(3917);
+        const result = [];
+        for (let i = 0; i < 6; i++) {
+          result.push({
+            x: worldWidth * (0.2 + random() * 0.6),
+            y: worldHeight * (0.18 + random() * 0.64),
+            r: 14 + random() * 8,
+            vx: (random() - 0.5) * 110,
+            vy: (random() - 0.5) * 90,
+            cooldown: 0
+          });
+        }
+        return result;
+      }
+
+      function drawMovingObstacle(obs) {
+        if (selectedLevel < 2) return;
+        ctx.fillStyle = "rgba(10, 20, 30, .4)";
+        ctx.beginPath();
+        ctx.ellipse(obs.x + 2, obs.y + obs.r * 0.6, obs.r, obs.r * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#8fb4cc";
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#d9eef7";
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
 
       function makeColdZones() {
@@ -1130,6 +1163,7 @@
         supplies.forEach(drawSupply);
         trees.forEach(drawTree);
         snowstorms.forEach(drawSnowstorm);
+        movingObstacles.forEach(drawMovingObstacle);
         drawCabin();
         drawPlayer();
         ctx.restore();
@@ -1415,11 +1449,30 @@
         });
 
         if (selectedLevel >= 1) {
+          const stormScale = selectedLevel === 2 ? 1.45 : 1;
           snowstorms.forEach((storm) => {
-            storm.x += storm.vx * delta;
-            storm.y += storm.vy * delta;
+            storm.x += storm.vx * stormScale * delta;
+            storm.y += storm.vy * stormScale * delta;
             if (storm.x < storm.r || storm.x > worldWidth - storm.r) storm.vx *= -1;
             if (storm.y < storm.r || storm.y > worldHeight - storm.r) storm.vy *= -1;
+          });
+        }
+
+        if (selectedLevel === 2) {
+          if (onIce) {
+            health = Math.max(0, health - 3.5 * delta);
+            warmth = Math.max(0, warmth - 2 * delta);
+          }
+          movingObstacles.forEach((obs) => {
+            obs.x += obs.vx * delta;
+            obs.y += obs.vy * delta;
+            if (obs.x < obs.r || obs.x > worldWidth - obs.r) obs.vx *= -1;
+            if (obs.y < obs.r || obs.y > worldHeight - obs.r) obs.vy *= -1;
+            if (obs.cooldown > 0) obs.cooldown -= delta;
+            if (obs.cooldown <= 0 && Math.hypot(player.x - obs.x, player.y - obs.y) < obs.r + 12) {
+              health = Math.max(0, health - 10);
+              obs.cooldown = 1.2;
+            }
           });
         }
 
