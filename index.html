@@ -663,6 +663,7 @@
     <section class="game-hud" id="hud" aria-label="Survival status">
       <div class="status-card">
         <div class="status-heading">Field status <span class="condition" id="condition">EXPOSED</span></div>
+        <div class="meter-label"><span>Dawn in</span><strong id="survival-timer">03:00</strong></div>
         <div class="meter-label"><span>Health</span><strong id="health-value">100%</strong></div>
         <div class="meter">
           <div class="meter-fill" id="health-bar"></div>
@@ -722,6 +723,7 @@
       const chapterLabel = document.querySelector(".chapter");
       const pauseButton = document.getElementById("pause");
       const resumeButton = document.getElementById("resume");
+      const survivalTimer = document.getElementById("survival-timer");
       const healthBar = document.getElementById("health-bar");
       const healthValue = document.getElementById("health-value");
       const warmthBar = document.getElementById("warmth-bar");
@@ -746,6 +748,8 @@
       let paused = true;
       let ended = false;
       let lastTime = 0;
+      const NIGHT_DURATION = 180;
+      let timeRemaining = NIGHT_DURATION;
       let health = 100;
       let warmth = 100;
       let stamina = 100;
@@ -1223,9 +1227,22 @@
         });
       }
 
+      function formatTime(seconds) {
+        const total = Math.max(0, Math.ceil(seconds));
+        const mins = String(Math.floor(total / 60)).padStart(2, "0");
+        const secs = String(total % 60).padStart(2, "0");
+        return `${mins}:${secs}`;
+      }
+
       function update(delta) {
         if (!started || paused || ended) return;
         elapsed += delta;
+        timeRemaining = Math.max(0, timeRemaining - delta);
+        survivalTimer.textContent = formatTime(timeRemaining);
+        if (timeRemaining <= 0) {
+          finish(true);
+          return;
+        }
         const up = keys.has("w") || keys.has("ArrowUp");
         const down = keys.has("s") || keys.has("ArrowDown");
         const left = keys.has("a") || keys.has("ArrowLeft");
@@ -1356,10 +1373,12 @@
         started = true;
         paused = false;
         ended = false;
+        timeRemaining = NIGHT_DURATION;
         health = 100;
         warmth = 100;
         stamina = 100;
         elapsed = 0;
+        survivalTimer.textContent = formatTime(timeRemaining);
         levelPanel.classList.remove("visible");
         instructionsPanel.classList.remove("visible");
         resumeButton.style.display = "";
