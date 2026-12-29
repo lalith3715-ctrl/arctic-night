@@ -747,6 +747,8 @@
       let icePatches = [];
       let heatSources = [];
       let supplies = [];
+      let snowstorms = [];
+      let coldZones = [];
       let started = false;
       let paused = true;
       let ended = false;
@@ -782,6 +784,8 @@
         icePatches = makeIcePatches();
         heatSources = makeHeatSources();
         supplies = makeSupplies();
+        snowstorms = makeSnowstorms();
+        coldZones = makeColdZones();
         flakes.length = 0;
         for (let i = 0; i < 100; i++) flakes.push(makeFlake(true));
       }
@@ -812,6 +816,58 @@
           });
         }
         return result;
+      }
+
+      function makeSnowstorms() {
+        const random = randomGenerator(5217);
+        const result = [];
+        for (let i = 0; i < 4; i++) {
+          result.push({
+            x: worldWidth * (0.25 + random() * 0.55),
+            y: worldHeight * (0.2 + random() * 0.6),
+            r: 85 + random() * 45,
+            vx: (random() - 0.5) * 48,
+            vy: (random() - 0.5) * 32
+          });
+        }
+        return result;
+      }
+
+      function makeColdZones() {
+        const random = randomGenerator(7403);
+        const result = [];
+        for (let i = 0; i < 5; i++) {
+          const x = 140 + random() * (worldWidth - 280);
+          const y = 120 + random() * (worldHeight - 240);
+          if (Math.hypot(x - cabin.x, y - cabin.y) < 170) continue;
+          result.push({ x, y, r: 68 + random() * 32 });
+        }
+        return result;
+      }
+
+      function drawColdZone(zone) {
+        if (selectedLevel < 1) return;
+        const grad = ctx.createRadialGradient(zone.x, zone.y, 6, zone.x, zone.y, zone.r);
+        grad.addColorStop(0, "rgba(92, 168, 224, .38)");
+        grad.addColorStop(0.7, "rgba(64, 128, 188, .22)");
+        grad.addColorStop(1, "rgba(64, 128, 188, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(zone.x, zone.y, zone.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawSnowstorm(storm) {
+        if (selectedLevel < 1) return;
+        const swirl = Math.sin(elapsed * 3 + storm.x * 0.01) * 6;
+        const grad = ctx.createRadialGradient(storm.x, storm.y, 10, storm.x, storm.y, storm.r + swirl);
+        grad.addColorStop(0, "rgba(210, 228, 238, .48)");
+        grad.addColorStop(0.65, "rgba(155, 186, 206, .28)");
+        grad.addColorStop(1, "rgba(155, 186, 206, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(storm.x, storm.y, storm.r + swirl, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       function makeSupplies() {
@@ -1048,10 +1104,12 @@
           ctx.fill();
         }
         icePatches.forEach(drawIcePatch);
+        coldZones.forEach(drawColdZone);
         rocks.forEach(drawRock);
         heatSources.forEach(drawHeatSource);
         supplies.forEach(drawSupply);
         trees.forEach(drawTree);
+        snowstorms.forEach(drawSnowstorm);
         drawCabin();
         drawPlayer();
         ctx.restore();
@@ -1312,7 +1370,8 @@
           targetVy = dy * speed;
           if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
         }
-        const accel = Math.min(1, delta * 12);
+        const onIce = selectedLevel >= 1 && icePatches.some((p) => Math.hypot((player.x - p.x) / p.rx, (player.y - p.y) / p.ry) < 1);
+        const accel = Math.min(1, delta * (onIce ? 2.2 : 12));
         player.vx += (targetVx - player.vx) * accel;
         player.vy += (targetVy - player.vy) * accel;
         player.moving = Math.hypot(player.vx, player.vy) > 12;
@@ -1333,6 +1392,17 @@
           }
         });
 
+        if (selectedLevel >= 1) {
+          snowstorms.forEach((storm) => {
+            storm.x += storm.vx * delta;
+            storm.y += storm.vy * delta;
+            if (storm.x < storm.r || storm.x > worldWidth - storm.r) storm.vx *= -1;
+            if (storm.y < storm.r || storm.y > worldHeight - storm.r) storm.vy *= -1;
+          });
+        }
+
+        const inStorm = selectedLevel >= 1 && snowstorms.some((s) => Math.hypot(player.x - s.x, player.y - s.y) < s.r);
+        const inColdZone = selectedLevel >= 1 && coldZones.some((z) => Math.hypot(player.x - z.x, player.y - z.y) < z.r);
         const sheltered = Math.hypot(player.x - cabin.x, player.y - cabin.y) < 105;
         const nearHeat = heatSources.find((s) => Math.hypot(player.x - s.x, player.y - s.y) < s.radius);
         if (nearHeat && !nearHeat.discovered) {
@@ -1357,12 +1427,13 @@
             : "Rest by the heat <span>Recovering body warmth before heading back out</span>";
         } else {
           const coldMultiplier = LEVELS[selectedLevel].coldRate;
-          warmth = Math.max(0, warmth - (keys.has("Shift") ? 3.9 : 2.6) * coldMultiplier * delta);
+          const hazardDrain = (inStorm ? 3.5 : 0) + (inColdZone ? 4.5 : 0);
+          warmth = Math.max(0, warmth - ((keys.has("Shift") ? 3.9 : 2.6) * coldMultiplier + hazardDrain) * delta);
           if (warmth < 25) {
             const freezeDamage = warmth <= 0 ? 11 : 5.5;
             health = Math.max(0, health - freezeDamage * delta);
           }
-          condition.textContent = warmth < 25 ? "HYPOTHERMIA" : warmth < 40 ? "FREEZING" : "EXPOSED";
+          condition.textContent = inColdZone ? "DEEP FREEZE" : inStorm ? "WHITEOUT" : warmth < 25 ? "HYPOTHERMIA" : warmth < 40 ? "FREEZING" : "EXPOSED";
           if (selectedLevel === 0) {
             if (tutorialStep === 0 && Math.hypot(player.x - worldWidth * 0.22, player.y - worldHeight * 0.72) > 55) {
               tutorialStep = 1;
