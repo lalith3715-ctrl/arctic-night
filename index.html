@@ -664,6 +664,7 @@
       <div class="status-card">
         <div class="status-heading">Field status <span class="condition" id="condition">EXPOSED</span></div>
         <div class="meter-label"><span>Dawn in</span><strong id="survival-timer">03:00</strong></div>
+        <div class="meter-label"><span>Score</span><strong id="score-value">0</strong></div>
         <div class="meter-label"><span>Health</span><strong id="health-value">100%</strong></div>
         <div class="meter">
           <div class="meter-fill" id="health-bar"></div>
@@ -724,6 +725,7 @@
       const pauseButton = document.getElementById("pause");
       const resumeButton = document.getElementById("resume");
       const survivalTimer = document.getElementById("survival-timer");
+      const scoreValue = document.getElementById("score-value");
       const healthBar = document.getElementById("health-bar");
       const healthValue = document.getElementById("health-value");
       const warmthBar = document.getElementById("warmth-bar");
@@ -744,12 +746,14 @@
       let rocks = [];
       let icePatches = [];
       let heatSources = [];
+      let supplies = [];
       let started = false;
       let paused = true;
       let ended = false;
       let lastTime = 0;
       const NIGHT_DURATION = 180;
       let timeRemaining = NIGHT_DURATION;
+      let score = 0;
       let health = 100;
       let warmth = 100;
       let stamina = 100;
@@ -776,6 +780,7 @@
         rocks = makeRocks();
         icePatches = makeIcePatches();
         heatSources = makeHeatSources();
+        supplies = makeSupplies();
         flakes.length = 0;
         for (let i = 0; i < 100; i++) flakes.push(makeFlake(true));
       }
@@ -801,10 +806,38 @@
             y,
             type: i % 2 === 0 ? "campfire" : "lantern",
             radius: i % 2 === 0 ? 90 : 72,
-            rate: i % 2 === 0 ? 15 : 10
+            rate: i % 2 === 0 ? 15 : 10,
+            discovered: false
           });
         }
         return result;
+      }
+
+      function makeSupplies() {
+        const random = randomGenerator(9153);
+        const result = [];
+        for (let i = 0; i < 10; i++) {
+          const x = 90 + random() * (worldWidth - 180);
+          const y = 90 + random() * (worldHeight - 180);
+          if (Math.hypot(x - cabin.x, y - cabin.y) < 150) continue;
+          result.push({ x, y, collected: false });
+        }
+        return result;
+      }
+
+      function drawSupply(supply) {
+        if (supply.collected) return;
+        const pulse = Math.sin(elapsed * 4 + supply.x) * 1.5;
+        ctx.fillStyle = "rgba(184, 220, 226, .22)";
+        ctx.beginPath();
+        ctx.arc(supply.x, supply.y, 14 + pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#8a5a36";
+        ctx.fillRect(supply.x - 7, supply.y - 6, 14, 12);
+        ctx.strokeStyle = "#e8c488";
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(supply.x - 7, supply.y - 6, 14, 12);
       }
 
       function drawHeatSource(source) {
@@ -1016,6 +1049,7 @@
         icePatches.forEach(drawIcePatch);
         rocks.forEach(drawRock);
         heatSources.forEach(drawHeatSource);
+        supplies.forEach(drawSupply);
         trees.forEach(drawTree);
         drawCabin();
         drawPlayer();
@@ -1239,6 +1273,8 @@
         elapsed += delta;
         timeRemaining = Math.max(0, timeRemaining - delta);
         survivalTimer.textContent = formatTime(timeRemaining);
+        score += 10 * delta;
+        scoreValue.textContent = Math.floor(score);
         if (timeRemaining <= 0) {
           finish(true);
           return;
@@ -1273,8 +1309,21 @@
         player.x = Math.max(18, Math.min(worldWidth - 18, player.x + player.vx * delta));
         player.y = Math.max(18, Math.min(worldHeight - 18, player.y + player.vy * delta));
 
+        supplies.forEach((supply) => {
+          if (!supply.collected && Math.hypot(player.x - supply.x, player.y - supply.y) < 26) {
+            supply.collected = true;
+            score += 150;
+            warmth = Math.min(100, warmth + 12);
+            stamina = Math.min(100, stamina + 20);
+          }
+        });
+
         const sheltered = Math.hypot(player.x - cabin.x, player.y - cabin.y) < 105;
         const nearHeat = heatSources.find((s) => Math.hypot(player.x - s.x, player.y - s.y) < s.radius);
+        if (nearHeat && !nearHeat.discovered) {
+          nearHeat.discovered = true;
+          score += 100;
+        }
         if (sheltered) {
           warmth = Math.min(100, warmth + 24 * delta);
           stamina = Math.min(100, stamina + 30 * delta);
@@ -1313,12 +1362,15 @@
       function finish(won) {
         ended = true;
         paused = true;
+        if (won) score += 500;
+        const finalScore = Math.floor(score);
+        scoreValue.textContent = finalScore;
         overlay.classList.add("visible");
         dialogEyebrow.textContent = won ? "Chapter one complete" : "The cold got there first";
         dialogTitle.textContent = won ? "Safe, for now." : "Lost to the night.";
         dialogCopy.textContent = won
-          ? "You found shelter before the storm could take everything. The long night is only beginning."
-          : "The ranger's cabin was just beyond the trees. Try again, and keep moving toward its light.";
+          ? `You found shelter before the storm could take everything. Final Score: ${finalScore}.`
+          : `The ranger's cabin was just beyond the trees. Final Score: ${finalScore}.`;
         resumeButton.innerHTML = 'Play again <span class="arrow" aria-hidden="true">→</span>';
         resumeButton.setAttribute("aria-label", "Play again");
       }
@@ -1374,11 +1426,15 @@
         paused = false;
         ended = false;
         timeRemaining = NIGHT_DURATION;
+        score = 0;
         health = 100;
         warmth = 100;
         stamina = 100;
         elapsed = 0;
         survivalTimer.textContent = formatTime(timeRemaining);
+        scoreValue.textContent = "0";
+        heatSources.forEach((s) => { s.discovered = false; });
+        supplies.forEach((s) => { s.collected = false; });
         levelPanel.classList.remove("visible");
         instructionsPanel.classList.remove("visible");
         resumeButton.style.display = "";
