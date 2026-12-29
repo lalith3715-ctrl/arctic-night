@@ -1490,10 +1490,16 @@
         const finalScore = Math.floor(score);
         scoreValue.textContent = finalScore;
         overlay.classList.add("visible");
-        dialogEyebrow.textContent = won ? "Chapter one complete" : "The cold got there first";
-        dialogTitle.textContent = won ? "Safe, for now." : "Lost to the night.";
+        dialogEyebrow.textContent = won
+          ? (selectedLevel === 1 ? "Chapter two complete" : selectedLevel === 2 ? "Chapter three complete" : "Chapter one complete")
+          : "The cold got there first";
+        dialogTitle.textContent = won
+          ? (selectedLevel === 1 ? "Blizzard survived." : "Safe, for now.")
+          : "Lost to the night.";
         dialogCopy.textContent = won
-          ? `You found shelter before the storm could take everything. Final Score: ${finalScore}.`
+          ? (selectedLevel === 1
+              ? `You braved the blizzard and reached the rescue location. Final Score: ${finalScore}.`
+              : `You found shelter before the storm could take everything. Final Score: ${finalScore}.`)
           : `The ranger's cabin was just beyond the trees. Final Score: ${finalScore}.`;
         resumeButton.innerHTML = 'Play again <span class="arrow" aria-hidden="true">→</span>';
         resumeButton.setAttribute("aria-label", "Play again");
