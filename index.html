@@ -665,6 +665,7 @@
         <div class="status-heading">Field status <span class="condition" id="condition">EXPOSED</span></div>
         <div class="meter-label"><span>Dawn in</span><strong id="survival-timer">03:00</strong></div>
         <div class="meter-label"><span>Score</span><strong id="score-value">0</strong></div>
+        <div class="meter-label"><span>Resources</span><strong id="resources-value">0</strong></div>
         <div class="meter-label"><span>Health</span><strong id="health-value">100%</strong></div>
         <div class="meter">
           <div class="meter-fill" id="health-bar"></div>
@@ -726,6 +727,7 @@
       const resumeButton = document.getElementById("resume");
       const survivalTimer = document.getElementById("survival-timer");
       const scoreValue = document.getElementById("score-value");
+      const resourcesValue = document.getElementById("resources-value");
       const healthBar = document.getElementById("health-bar");
       const healthValue = document.getElementById("health-value");
       const warmthBar = document.getElementById("warmth-bar");
@@ -756,6 +758,7 @@
       const NIGHT_DURATION = 180;
       let timeRemaining = NIGHT_DURATION;
       let score = 0;
+      let resourcesCollected = 0;
       let health = 100;
       let tutorialStep = 0;
       let warmth = 100;
@@ -877,7 +880,7 @@
           const x = 90 + random() * (worldWidth - 180);
           const y = 90 + random() * (worldHeight - 180);
           if (Math.hypot(x - cabin.x, y - cabin.y) < 150) continue;
-          result.push({ x, y, collected: false });
+          result.push({ x, y, collected: false, type: i % 2 === 0 ? "firewood" : "supply" });
         }
         return result;
       }
@@ -890,11 +893,23 @@
         ctx.arc(supply.x, supply.y, 14 + pulse, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "#8a5a36";
-        ctx.fillRect(supply.x - 7, supply.y - 6, 14, 12);
-        ctx.strokeStyle = "#e8c488";
-        ctx.lineWidth = 1.6;
-        ctx.strokeRect(supply.x - 7, supply.y - 6, 14, 12);
+        if (supply.type === "firewood") {
+          ctx.strokeStyle = "#6e4228";
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(supply.x - 7, supply.y + 3);
+          ctx.lineTo(supply.x + 7, supply.y - 3);
+          ctx.moveTo(supply.x - 7, supply.y - 3);
+          ctx.lineTo(supply.x + 7, supply.y + 3);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#8a5a36";
+          ctx.fillRect(supply.x - 7, supply.y - 6, 14, 12);
+          ctx.strokeStyle = "#e8c488";
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(supply.x - 7, supply.y - 6, 14, 12);
+        }
       }
 
       function drawHeatSource(source) {
@@ -1386,6 +1401,8 @@
         supplies.forEach((supply) => {
           if (!supply.collected && Math.hypot(player.x - supply.x, player.y - supply.y) < 26) {
             supply.collected = true;
+            resourcesCollected += 1;
+            resourcesValue.textContent = resourcesCollected;
             score += 150;
             warmth = Math.min(100, warmth + 12);
             stamina = Math.min(100, stamina + 20);
@@ -1529,6 +1546,7 @@
         ended = false;
         timeRemaining = NIGHT_DURATION;
         score = 0;
+        resourcesCollected = 0;
         health = 100;
         warmth = 100;
         stamina = 100;
@@ -1536,6 +1554,7 @@
         tutorialStep = 0;
         survivalTimer.textContent = formatTime(timeRemaining);
         scoreValue.textContent = "0";
+        resourcesValue.textContent = "0";
         heatSources.forEach((s) => { s.discovered = false; });
         supplies.forEach((s) => { s.collected = false; });
         levelPanel.classList.remove("visible");
