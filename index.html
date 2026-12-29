@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081320">
+  <title>Arctic Night — The First Whiteout</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+      background: #081320;
+      color: #f1f5f6;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; min-width: 320px; min-height: 100vh; overflow: hidden; }
+
+    button { font: inherit; }
+
+    .world {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #101f30;
+      isolation: isolate;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .world::after {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(5, 13, 23, .56), transparent 72%),
+        linear-gradient(0deg, rgba(7, 14, 23, .36), transparent 40%);
+    }
+
+    .topbar {
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 5.2vw;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #eef5f6;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .wordmark-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border: 1px solid rgba(220, 238, 244, .4);
+      border-radius: 50%;
+      color: #b8dce2;
+      font-size: 17px;
+    }
+
+    .chapter {
+      color: rgba(230, 241, 244, .72);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .intro {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      left: 10.5%;
+      width: min(520px, 80vw);
+      transform: translateY(-43%);
+      transition: opacity .45s ease, transform .45s ease;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 18px;
+      color: #a7d5dc;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 27px;
+      height: 1px;
+      content: "";
+      background: #a7d5dc;
+    }
+
+    h1 {
+      margin: 0;
+      color: #f1f5f6;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(60px, 8.2vw, 112px);
+      font-weight: 400;
+      letter-spacing: -.065em;
+      line-height: .88;
+      text-shadow: 0 5px 28px rgba(3, 10, 17, .3);
+    }
+
+    h1 span { display: block; color: #b8dce2; font-style: italic; }
+
+    .description {
+      max-width: 370px;
+      margin: 25px 0 29px;
+      color: rgba(236, 242, 243, .77);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .start-button {
+      display: inline-flex;
+      min-height: 54px;
+      align-items: center;
+      gap: 27px;
+      padding: 0 21px;
+      border: 1px solid rgba(222, 239, 243, .35);
+      border-radius: 3px;
+      background: rgba(225, 242, 245, .94);
+      color: #12212d;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+      transition: background .2s, transform .2s;
+    }
+
+    .start-button:hover { transform: translateY(-2px); background: white; }
+    .start-button:focus-visible, .icon-button:focus-visible, .touch-controls button:focus-visible {
+      outline: 2px solid #c1edf0;
+      outline-offset: 4px;
+    }
+
+    .arrow { font-size: 17px; font-weight: 400; }
+
+    .intro-hint {
+      margin: 17px 0 0;
+      color: rgba(231, 242, 244, .58);
+      font-size: 10px;
+      letter-spacing: .12em;
+    }
+
+    .game-hud {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      display: none;
+      pointer-events: none;
+    }
+
+    .game-hud.visible { display: block; }
+
+    .status-card {
+      position: absolute;
+      top: 94px;
+      left: 5.2vw;
+      width: 206px;
+      padding: 15px 17px;
+      border: 1px solid rgba(231, 245, 247, .19);
+      border-radius: 3px;
+      background: rgba(8, 18, 29, .66);
+      backdrop-filter: blur(10px);
+    }
+
+    .status-heading, .meter-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-heading {
+      margin-bottom: 13px;
+      color: #e8f1f2;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .condition {
+      color: #a8d8dd;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .1em;
+    }
+
+    .meter-label {
+      margin: 10px 0 6px;
+      color: rgba(230, 240, 242, .76);
+      font-size: 9px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .meter-label strong { color: #f1f5f6; font-size: 10px; }
+
+    .meter {
+      height: 3px;
+      overflow: hidden;
+      background: rgba(234, 244, 245, .2);
+    }
+
+    .meter-fill {
+      width: 100%;
+      height: 100%;
+      background: #a9dce1;
+      transition: width .25s, background .25s;
+    }
+
+    .meter-fill.low { background: #f0ad83; }
+
+    .objective {
+      position: absolute;
+      top: 99px;
+      left: 50%;
+      width: max-content;
+      max-width: 45vw;
+      transform: translateX(-50%);
+      color: #f0f4f4;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-align: center;
+      text-shadow: 0 1px 8px #09121d;
+      text-transform: uppercase;
+    }
+
+    .objective span {
+      display: block;
+      margin-top: 6px;
+      color: rgba(228, 239, 241, .73);
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: .1em;
+    }
+
+    .icon-button {
+      position: absolute;
+      top: 91px;
+      right: 5.2vw;
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(231, 245, 247, .28);
+      border-radius: 50%;
+      background: rgba(8, 18, 29, .58);
+      color: #eef5f6;
+      cursor: pointer;
+      font-size: 13px;
+      pointer-events: auto;
+    }
+
+    .bottom-hint {
+      position: absolute;
+      right: 5.2vw;
+      bottom: 35px;
+      color: rgba(236, 244, 245, .77);
+      font-size: 9px;
+      letter-spacing: .15em;
+      text-shadow: 0 1px 8px #081320;
+      text-transform: uppercase;
+    }
+
+    .bottom-hint kbd {
+      display: inline-grid;
+      min-width: 22px;
+      height: 21px;
+      margin: 0 2px;
+      place-items: center;
+      border: 1px solid rgba(236, 244, 245, .35);
+      border-radius: 3px;
+      color: #f1f5f6;
+      font: inherit;
+    }
+
+    .overlay {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(5, 12, 21, .56);
+      backdrop-filter: blur(5px);
+    }
+
+    .overlay.visible { display: flex; }
+
+    .dialog {
+      width: min(420px, 100%);
+      padding: 38px 34px;
+      border: 1px solid rgba(228, 243, 245, .2);
+      border-radius: 4px;
+      background: rgba(12, 25, 38, .93);
+      text-align: center;
+    }
+
+    .dialog .eyebrow { justify-content: center; }
+
+    .dialog h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 42px;
+      font-weight: 400;
+    }
+
+    .dialog p:not(.eyebrow) {
+      margin: 14px 0 23px;
+      color: rgba(233, 242, 243, .73);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .touch-controls {
+      position: absolute;
+      z-index: 4;
+      bottom: 24px;
+      left: 22px;
+      display: none;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(2, 40px);
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .touch-controls button {
+      border: 1px solid rgba(231, 245, 247, .3);
+      border-radius: 6px;
+      background: rgba(8, 18, 29, .58);
+      color: white;
+      touch-action: none;
+    }
+
+    .touch-controls [data-key="ArrowUp"] { grid-column: 2; }
+    .touch-controls [data-key="ArrowLeft"] { grid-column: 1; grid-row: 2; }
+    .touch-controls [data-key="ArrowDown"] { grid-column: 2; grid-row: 2; }
+    .touch-controls [data-key="ArrowRight"] { grid-column: 3; grid-row: 2; }
+
+    .is-playing .intro { opacity: 0; pointer-events: none; transform: translateY(-38%); }
+    .is-playing .touch-controls { display: grid; }
+
+    @media (pointer: coarse), (max-width: 700px) {
+      .topbar { padding: 20px 22px; }
+      .chapter { font-size: 8px; }
+      .intro { left: 8%; transform: translateY(-35%); }
+      .description { max-width: 300px; font-size: 13px; }
+      .status-card { top: 78px; left: 16px; width: 170px; padding: 12px; }
+      .objective { top: auto; right: 15px; bottom: 111px; left: auto; max-width: 48vw; transform: none; text-align: right; }
+      .icon-button { top: 78px; right: 18px; }
+      .bottom-hint { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="world" id="world">
+    <canvas id="scene" aria-label="Snow-covered Arctic wilderness at night"></canvas>
+    <header class="topbar">
+      <div class="wordmark"><span class="wordmark-mark" aria-hidden="true">✳</span> Northbound Studio</div>
+      <div class="chapter">Field Journal &nbsp;·&nbsp; 01 / The Whiteout</div>
+    </header>
+
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">A survival story</p>
+      <h1 id="title">Arctic <span>Night</span></h1>
+      <p class="description">The storm took the trail. The cold is closing in. Find the shelter before the last of your warmth disappears.</p>
+      <button class="start-button" id="start">Begin your journey <span class="arrow" aria-hidden="true">→</span></button>
+      <p class="intro-hint">Chapter one &nbsp;·&nbsp; A long way from home</p>
+    </section>
+
+    <section class="game-hud" id="hud" aria-label="Survival status">
+      <div class="status-card">
+        <div class="status-heading">Field status <span class="condition" id="condition">EXPOSED</span></div>
+        <div class="meter-label"><span>Body warmth</span><strong id="warmth-value">100%</strong></div>
+        <div class="meter"><div class="meter-fill" id="warmth-bar"></div></div>
+        <div class="meter-label"><span>Stamina</span><strong id="stamina-value">100%</strong></div>
+        <div class="meter"><div class="meter-fill" id="stamina-bar"></div></div>
+      </div>
+      <div class="objective" id="objective">Find the ranger's cabin <span>Follow the warm light through the trees</span></div>
+      <button class="icon-button" id="pause" aria-label="Pause game">Ⅱ</button>
+      <div class="bottom-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;·&nbsp; <kbd>Shift</kbd> sprint</div>
+    </section>
+
+    <div class="touch-controls" id="touch-controls" aria-label="Movement controls">
+      <button data-key="ArrowUp" aria-label="Move up">↑</button>
+      <button data-key="ArrowLeft" aria-label="Move left">←</button>
+      <button data-key="ArrowDown" aria-label="Move down">↓</button>
+      <button data-key="ArrowRight" aria-label="Move right">→</button>
+    </div>
+
+    <section class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <div class="dialog">
+        <p class="eyebrow" id="dialog-eyebrow">The storm can wait</p>
+        <h2 id="dialog-title">Take a breath.</h2>
+        <p id="dialog-copy">Your tracks will still be here when you're ready.</p>
+        <button class="start-button" id="resume">Continue <span class="arrow" aria-hidden="true">→</span></button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      const world = document.getElementById("world");
+      const hud = document.getElementById("hud");
+      const overlay = document.getElementById("overlay");
+      const startButton = document.getElementById("start");
+      const pauseButton = document.getElementById("pause");
+      const resumeButton = document.getElementById("resume");
+      const warmthBar = document.getElementById("warmth-bar");
+      const staminaBar = document.getElementById("stamina-bar");
+      const warmthValue = document.getElementById("warmth-value");
+      const staminaValue = document.getElementById("stamina-value");
+      const condition = document.getElementById("condition");
+      const objective = document.getElementById("objective");
+      const dialogEyebrow = document.getElementById("dialog-eyebrow");
+      const dialogTitle = document.getElementById("dialog-title");
+      const dialogCopy = document.getElementById("dialog-copy");
+      const keys = new Set();
+      const flakes = [];
+      let width = 0;
+      let height = 0;
+      let pixelRatio = 1;
+      let trees = [];
+      let started = false;
+      let paused = true;
+      let ended = false;
+      let lastTime = 0;
+      let warmth = 100;
+      let stamina = 100;
+      let player = { x: 0, y: 0 };
+      let cabin = { x: 0, y: 0 };
+      let worldWidth = 0;
+      let worldHeight = 0;
+      let elapsed = 0;
+      let camera = { x: 0, y: 0 };
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        worldWidth = width * 2.5;
+        worldHeight = height * 2.5;
+        player = { x: worldWidth * .22, y: worldHeight * .72 };
+        cabin = { x: worldWidth * .77, y: worldHeight * .29 };
+        trees = makeTrees();
+        flakes.length = 0;
+        for (let i = 0; i < 100; i++) flakes.push(makeFlake(true));
+      }
+
+      function randomGenerator(seed) {
+        let value = seed >>> 0;
+        return () => {
+          value = (value * 1664525 + 1013904223) >>> 0;
+          return value / 4294967296;
+        };
+      }
+
+      function makeTrees() {
+        const random = randomGenerator(4711);
+        const result = [];
+        for (let i = 0; i < 340; i++) {
+          const x = 40 + random() * (worldWidth - 80);
+          const y = 40 + random() * (worldHeight - 80);
+          if (Math.hypot(x - cabin.x, y - cabin.y) < Math.min(width, height) * .17) continue;
+          result.push({ x, y, size: 17 + random() * 34, shade: Math.floor(random() * 3) });
+        }
+        return result.sort((a, b) => a.y - b.y);
+      }
+
+      function makeFlake(anywhere) {
+        return {
+          x: Math.random() * width,
+          y: anywhere ? Math.random() * height : -5,
+          size: .6 + Math.random() * 2.2,
+          speed: 36 + Math.random() * 100,
+          drift: -25 - Math.random() * 45,
+          alpha: .2 + Math.random() * .55
+        };
+      }
+
+      function drawGround() {
+        const gradient = ctx.createLinearGradient(0, 0, 0, height);
+        gradient.addColorStop(0, "#152b3b");
+        gradient.addColorStop(.48, "#304755");
+        gradient.addColorStop(1, "#78898c");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.save();
+        ctx.translate(-camera.x * .17, -camera.y * .1);
+        const distant = [
+          [-.1, .43], [.04, .26], [.18, .39], [.31, .23], [.46, .42], [.59, .26],
+          [.72, .4], [.85, .24], [1, .43], [1.12, .31]
+        ];
+        ctx.fillStyle = "#20394a";
+        ctx.beginPath();
+        ctx.moveTo(-width, height * .57);
+        distant.forEach(([x, y]) => ctx.lineTo(x * width, y * height));
+        ctx.lineTo(width * 2, height * .62);
+        ctx.lineTo(width * 2, height);
+        ctx.lineTo(-width, height);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "rgba(191, 218, 222, .18)";
+        ctx.beginPath();
+        distant.forEach(([x, y], index) => {
+          if (index === 0) ctx.moveTo(x * width, y * height + 14);
+          else ctx.lineTo(x * width, y * height + 14);
+        });
+        ctx.lineTo(width * 2, height * .62 + 14);
+        ctx.lineTo(-width, height * .57 + 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        const snow = ctx.createLinearGradient(0, height * .48, 0, height);
+        snow.addColorStop(0, "#71878c");
+        snow.addColorStop(1, "#c0ced0");
+        ctx.fillStyle = snow;
+        ctx.fillRect(0, height * .48, width, height * .52);
+
+        ctx.save();
+        ctx.translate(-camera.x, -camera.y);
+        const random = randomGenerator(1909);
+        ctx.fillStyle = "rgba(231, 241, 240, .18)";
+        for (let i = 0; i < 620; i++) {
+          const x = random() * worldWidth;
+          const y = random() * worldHeight;
+          ctx.beginPath();
+          ctx.ellipse(x, y, 15 + random() * 65, 2 + random() * 10, -.08, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        trees.forEach(drawTree);
+        drawCabin();
+        drawPlayer();
+        ctx.restore();
+      }
+
+      function drawTree(tree) {
+        const x = tree.x;
+        const y = tree.y;
+        const s = tree.size;
+        const colors = ["#142b32", "#1b343b", "#203a41"];
+        ctx.fillStyle = "rgba(10, 20, 25, .23)";
+        ctx.beginPath();
+        ctx.ellipse(x + 8, y + s * .78, s * .69, s * .2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#463f38";
+        ctx.fillRect(x - 2, y + s * .45, 5, s * .36);
+        ctx.fillStyle = colors[tree.shade];
+        ctx.beginPath();
+        ctx.moveTo(x, y - s);
+        ctx.lineTo(x - s * .62, y + s * .45);
+        ctx.lineTo(x + s * .62, y + s * .45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x, y - s * .57);
+        ctx.lineTo(x - s * .76, y + s * .72);
+        ctx.lineTo(x + s * .76, y + s * .72);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(203, 220, 219, .55)";
+        ctx.lineWidth = Math.max(1.5, s * .075);
+        ctx.beginPath();
+        ctx.moveTo(x - s * .43, y + s * .05);
+        ctx.lineTo(x, y - s * .87);
+        ctx.lineTo(x + s * .27, y - s * .25);
+        ctx.moveTo(x - s * .54, y + s * .39);
+        ctx.lineTo(x, y - s * .37);
+        ctx.lineTo(x + s * .51, y + s * .43);
+        ctx.stroke();
+      }
+
+      function drawCabin() {
+        const x = cabin.x;
+        const y = cabin.y;
+        const near = Math.hypot(player.x - x, player.y - y) < 115;
+        const glow = ctx.createRadialGradient(x, y, 4, x, y, width * .23);
+        glow.addColorStop(0, near ? "rgba(255, 195, 111, .22)" : "rgba(255, 177, 101, .1)");
+        glow.addColorStop(1, "rgba(255, 177, 101, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(x - width * .23, y - width * .23, width * .46, width * .46);
+        ctx.fillStyle = "#493d36";
+        ctx.fillRect(x - 30, y - 12, 60, 40);
+        ctx.fillStyle = "#29363a";
+        ctx.beginPath();
+        ctx.moveTo(x - 39, y - 12);
+        ctx.lineTo(x, y - 40);
+        ctx.lineTo(x + 39, y - 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#bf8956";
+        ctx.fillRect(x - 9, y + 3, 15, 25);
+        ctx.fillStyle = "#ffc987";
+        ctx.fillRect(x + 14, y - 3, 9, 9);
+        ctx.fillStyle = "#dfdcd0";
+        ctx.font = "600 9px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("RANGER CABIN", x, y + 46);
+        if (near) {
+          ctx.fillStyle = "rgba(249, 218, 175, .95)";
+          ctx.font = "700 9px Segoe UI, sans-serif";
+          ctx.fillText("WARMTH FOUND", x, y + 60);
+        }
+      }
+
+      function drawPlayer() {
+        const x = player.x;
+        const y = player.y;
+        const bob = started && !paused && !ended ? Math.sin(elapsed * 11) * 1.5 : 0;
+        ctx.fillStyle = "rgba(13, 23, 27, .3)";
+        ctx.beginPath();
+        ctx.ellipse(x, y + 14, 11, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#263947";
+        ctx.beginPath();
+        ctx.ellipse(x, y + 7 + bob, 6, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#c3d7d9";
+        ctx.beginPath();
+        ctx.ellipse(x, y - 2 + bob, 8, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#9b4f3d";
+        ctx.beginPath();
+        ctx.arc(x, y - 8 + bob, 6, Math.PI, Math.PI * 2);
+        ctx.lineTo(x + 7, y - 6 + bob);
+        ctx.lineTo(x - 7, y - 6 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#edf5f3";
+        ctx.beginPath();
+        ctx.ellipse(x, y - 3 + bob, 5, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function draw() {
+        if (!width || !height) return;
+        camera.x = Math.max(0, Math.min(worldWidth - width, player.x - width / 2));
+        camera.y = Math.max(0, Math.min(worldHeight - height, player.y - height / 2));
+        drawGround();
+
+        const haze = ctx.createLinearGradient(0, 0, width, height);
+        haze.addColorStop(0, "rgba(112, 159, 177, .02)");
+        haze.addColorStop(1, "rgba(220, 232, 228, .17)");
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, 0, width, height);
+        flakes.forEach((flake) => {
+          ctx.fillStyle = `rgba(244, 249, 247, ${flake.alpha})`;
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.size, 0, Math.PI * 2);
+          ctx.fill();
+          if (!paused && started && !ended) {
+            flake.x += (flake.drift - (keys.has("Shift") ? 32 : 0)) * (1 / 60);
+            flake.y += flake.speed * (1 / 60);
+            if (flake.y > height + 6 || flake.x < -8) Object.assign(flake, makeFlake(false), { x: width + 8 });
+          }
+        });
+      }
+
+      function update(delta) {
+        if (!started || paused || ended) return;
+        elapsed += delta;
+        const up = keys.has("w") || keys.has("ArrowUp");
+        const down = keys.has("s") || keys.has("ArrowDown");
+        const left = keys.has("a") || keys.has("ArrowLeft");
+        const right = keys.has("d") || keys.has("ArrowRight");
+        let dx = Number(right) - Number(left);
+        let dy = Number(down) - Number(up);
+        const moving = dx !== 0 || dy !== 0;
+        const sprinting = moving && keys.has("Shift") && stamina > 0;
+        if (moving) {
+          const length = Math.hypot(dx, dy);
+          dx /= length;
+          dy /= length;
+          const speed = sprinting ? 280 : 175;
+          player.x = Math.max(18, Math.min(worldWidth - 18, player.x + dx * speed * delta));
+          player.y = Math.max(18, Math.min(worldHeight - 18, player.y + dy * speed * delta));
+        }
+
+        const sheltered = Math.hypot(player.x - cabin.x, player.y - cabin.y) < 105;
+        if (sheltered) {
+          warmth = Math.min(100, warmth + 24 * delta);
+          stamina = Math.min(100, stamina + 30 * delta);
+          condition.textContent = "SHELTERED";
+          objective.innerHTML = "You made it through the whiteout <span>The cabin is warm. Take a moment to recover.</span>";
+          if (warmth >= 99) finish(true);
+        } else {
+          warmth = Math.max(0, warmth - (keys.has("Shift") ? 3.9 : 2.6) * delta);
+          condition.textContent = warmth < 30 ? "FREEZING" : "EXPOSED";
+          objective.innerHTML = "Find the ranger's cabin <span>Follow the warm light through the trees</span>";
+        }
+        stamina = Math.max(0, Math.min(100, stamina + (sprinting ? -28 : 15) * delta));
+        warmthBar.style.width = `${warmth}%`;
+        staminaBar.style.width = `${stamina}%`;
+        warmthBar.classList.toggle("low", warmth < 30);
+        warmthValue.textContent = `${Math.ceil(warmth)}%`;
+        staminaValue.textContent = `${Math.ceil(stamina)}%`;
+        if (warmth <= 0) finish(false);
+      }
+
+      function finish(won) {
+        ended = true;
+        paused = true;
+        overlay.classList.add("visible");
+        dialogEyebrow.textContent = won ? "Chapter one complete" : "The cold got there first";
+        dialogTitle.textContent = won ? "Safe, for now." : "Lost to the night.";
+        dialogCopy.textContent = won
+          ? "You found shelter before the storm could take everything. The long night is only beginning."
+          : "The ranger's cabin was just beyond the trees. Try again, and keep moving toward its light.";
+        resumeButton.innerHTML = 'Play again <span class="arrow" aria-hidden="true">→</span>';
+        resumeButton.setAttribute("aria-label", "Play again");
+      }
+
+      function startGame() {
+        started = true;
+        paused = false;
+        ended = false;
+        warmth = 100;
+        stamina = 100;
+        elapsed = 0;
+        player = { x: worldWidth * .22, y: worldHeight * .72 };
+        world.classList.add("is-playing");
+        hud.classList.add("visible");
+        overlay.classList.remove("visible");
+        objective.innerHTML = "Find the ranger's cabin <span>Follow the warm light through the trees</span>";
+        warmthBar.style.width = "100%";
+        staminaBar.style.width = "100%";
+        warmthValue.textContent = "100%";
+        staminaValue.textContent = "100%";
+        condition.textContent = "EXPOSED";
+        resumeButton.innerHTML = 'Continue <span class="arrow" aria-hidden="true">→</span>';
+        resumeButton.removeAttribute("aria-label");
+      }
+
+      function pauseGame() {
+        if (!started || ended) return;
+        paused = !paused;
+        overlay.classList.toggle("visible", paused);
+        dialogEyebrow.textContent = "The storm can wait";
+        dialogTitle.textContent = "Take a breath.";
+        dialogCopy.textContent = "Your tracks will still be here when you're ready.";
+      }
+
+      function frame(time) {
+        const delta = Math.min((time - (lastTime || time)) / 1000, .05);
+        lastTime = time;
+        update(delta);
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      startButton.addEventListener("click", startGame);
+      pauseButton.addEventListener("click", pauseGame);
+      resumeButton.addEventListener("click", () => {
+        if (ended) startGame();
+        else pauseGame();
+      });
+      window.addEventListener("resize", resize);
+      window.addEventListener("keydown", (event) => {
+        const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(key)) event.preventDefault();
+        if (key === "Escape" && started && !ended) pauseGame();
+        keys.add(key);
+      });
+      window.addEventListener("keyup", (event) => {
+        const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        keys.delete(key);
+      });
+      window.addEventListener("blur", () => keys.clear());
+      document.querySelectorAll(".touch-controls button").forEach((button) => {
+        const key = button.dataset.key;
+        button.addEventListener("pointerdown", (event) => { event.preventDefault(); keys.add(key); });
+        ["pointerup", "pointercancel", "pointerleave"].forEach((name) => {
+          button.addEventListener(name, () => keys.delete(key));
+        });
+      });
+
+      resize();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
