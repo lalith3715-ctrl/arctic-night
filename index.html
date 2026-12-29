@@ -663,6 +663,10 @@
     <section class="game-hud" id="hud" aria-label="Survival status">
       <div class="status-card">
         <div class="status-heading">Field status <span class="condition" id="condition">EXPOSED</span></div>
+        <div class="meter-label"><span>Health</span><strong id="health-value">100%</strong></div>
+        <div class="meter">
+          <div class="meter-fill" id="health-bar"></div>
+        </div>
         <div class="meter-label"><span>Body warmth</span><strong id="warmth-value">100%</strong></div>
         <div class="meter">
           <div class="meter-fill" id="warmth-bar"></div>
@@ -718,6 +722,8 @@
       const chapterLabel = document.querySelector(".chapter");
       const pauseButton = document.getElementById("pause");
       const resumeButton = document.getElementById("resume");
+      const healthBar = document.getElementById("health-bar");
+      const healthValue = document.getElementById("health-value");
       const warmthBar = document.getElementById("warmth-bar");
       const staminaBar = document.getElementById("stamina-bar");
       const warmthValue = document.getElementById("warmth-value");
@@ -740,6 +746,7 @@
       let paused = true;
       let ended = false;
       let lastTime = 0;
+      let health = 100;
       let warmth = 100;
       let stamina = 100;
       let player = { x: 0, y: 0, vx: 0, vy: 0, facing: 1, walkCycle: 0, moving: false, sprinting: false };
@@ -1254,27 +1261,36 @@
         if (sheltered) {
           warmth = Math.min(100, warmth + 24 * delta);
           stamina = Math.min(100, stamina + 30 * delta);
+          health = Math.min(100, health + 6 * delta);
           condition.textContent = "SHELTERED";
           objective.innerHTML = "You made it through the whiteout <span>The cabin is warm. Take a moment to recover.</span>";
           if (warmth >= 99) finish(true);
         } else if (nearHeat) {
           warmth = Math.min(100, warmth + nearHeat.rate * delta);
           stamina = Math.min(100, stamina + 18 * delta);
+          if (warmth >= 35) health = Math.min(100, health + 2.5 * delta);
           condition.textContent = "WARMING";
           objective.innerHTML = "Rest by the heat <span>Recovering body warmth before heading back out</span>";
         } else {
           const coldMultiplier = LEVELS[selectedLevel].coldRate;
           warmth = Math.max(0, warmth - (keys.has("Shift") ? 3.9 : 2.6) * coldMultiplier * delta);
-          condition.textContent = warmth < 30 ? "FREEZING" : "EXPOSED";
+          if (warmth < 25) {
+            const freezeDamage = warmth <= 0 ? 11 : 5.5;
+            health = Math.max(0, health - freezeDamage * delta);
+          }
+          condition.textContent = warmth < 25 ? "HYPOTHERMIA" : warmth < 40 ? "FREEZING" : "EXPOSED";
           objective.innerHTML = "Find the ranger's cabin <span>Follow the warm light through the trees</span>";
         }
         stamina = Math.max(0, Math.min(100, stamina + (sprinting ? -28 : 15) * delta));
+        healthBar.style.width = `${health}%`;
         warmthBar.style.width = `${warmth}%`;
         staminaBar.style.width = `${stamina}%`;
+        healthBar.classList.toggle("low", health < 30);
         warmthBar.classList.toggle("low", warmth < 30);
+        healthValue.textContent = `${Math.ceil(health)}%`;
         warmthValue.textContent = `${Math.ceil(warmth)}%`;
         staminaValue.textContent = `${Math.ceil(stamina)}%`;
-        if (warmth <= 0) finish(false);
+        if (health <= 0) finish(false);
       }
 
       function finish(won) {
@@ -1340,6 +1356,7 @@
         started = true;
         paused = false;
         ended = false;
+        health = 100;
         warmth = 100;
         stamina = 100;
         elapsed = 0;
@@ -1352,8 +1369,12 @@
         hud.classList.add("visible");
         overlay.classList.remove("visible");
         objective.innerHTML = "Find the ranger's cabin <span>Follow the warm light through the trees</span>";
+        healthBar.style.width = "100%";
         warmthBar.style.width = "100%";
         staminaBar.style.width = "100%";
+        healthBar.classList.remove("low");
+        warmthBar.classList.remove("low");
+        healthValue.textContent = "100%";
         warmthValue.textContent = "100%";
         staminaValue.textContent = "100%";
         condition.textContent = "EXPOSED";
