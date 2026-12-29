@@ -762,6 +762,9 @@
       let resourcesCollected = 0;
       let health = 100;
       let tutorialStep = 0;
+      let beaconActivated = false;
+      let rescueTimer = 20;
+      const beacon = { x: 0, y: 0 };
       let warmth = 100;
       let stamina = 100;
       let player = { x: 0, y: 0, vx: 0, vy: 0, facing: 1, walkCycle: 0, moving: false, sprinting: false };
@@ -783,6 +786,8 @@
         worldHeight = height * 2.5;
         player = { x: worldWidth * .22, y: worldHeight * .72, vx: 0, vy: 0, facing: 1, walkCycle: 0, moving: false, sprinting: false };
         cabin = { x: worldWidth * .77, y: worldHeight * .29 };
+        beacon.x = worldWidth * .68;
+        beacon.y = worldHeight * .36;
         trees = makeTrees();
         rocks = makeRocks();
         icePatches = makeIcePatches();
@@ -1161,6 +1166,7 @@
         rocks.forEach(drawRock);
         activeHeatSources().forEach(drawHeatSource);
         supplies.forEach(drawSupply);
+        drawBeacon();
         trees.forEach(drawTree);
         snowstorms.forEach(drawSnowstorm);
         movingObstacles.forEach(drawMovingObstacle);
@@ -1203,6 +1209,31 @@
         ctx.lineTo(x, y - s * .37);
         ctx.lineTo(x + s * .51, y + s * .43);
         ctx.stroke();
+      }
+
+      function drawBeacon() {
+        if (selectedLevel !== 2) return;
+        const pulse = beaconActivated ? Math.sin(elapsed * 8) * 6 : Math.sin(elapsed * 3) * 2;
+        const color = beaconActivated ? "rgba(120, 230, 190, .45)" : "rgba(232, 196, 136, .28)";
+        const glow = ctx.createRadialGradient(beacon.x, beacon.y, 4, beacon.x, beacon.y, 42 + pulse);
+        glow.addColorStop(0, color);
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(beacon.x, beacon.y, 42 + pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#8ea4b0";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(beacon.x, beacon.y + 8);
+        ctx.lineTo(beacon.x, beacon.y - 24);
+        ctx.stroke();
+
+        ctx.fillStyle = beaconActivated ? "#78e6be" : "#e8c488";
+        ctx.beginPath();
+        ctx.arc(beacon.x, beacon.y - 26, 5, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       function drawCabin() {
@@ -1478,6 +1509,21 @@
 
         const inStorm = selectedLevel >= 1 && snowstorms.some((s) => Math.hypot(player.x - s.x, player.y - s.y) < s.r);
         const inColdZone = selectedLevel >= 1 && coldZones.some((z) => Math.hypot(player.x - z.x, player.y - z.y) < z.r);
+        if (selectedLevel === 2) {
+          if (!beaconActivated && resourcesCollected >= 3 && Math.hypot(player.x - beacon.x, player.y - beacon.y) < 42) {
+            beaconActivated = true;
+            rescueTimer = 20;
+            score += 300;
+          }
+          if (beaconActivated) {
+            rescueTimer = Math.max(0, rescueTimer - delta);
+            if (rescueTimer <= 0) {
+              finish(true);
+              return;
+            }
+          }
+        }
+
         const sheltered = Math.hypot(player.x - cabin.x, player.y - cabin.y) < 105;
         const nearHeat = activeHeatSources().find((s) => Math.hypot(player.x - s.x, player.y - s.y) < s.radius);
         if (nearHeat && !nearHeat.discovered) {
@@ -1519,6 +1565,14 @@
               objective.innerHTML = "Tutorial 2/3 · Temperature <span>Your warmth is dropping — find a glowing campfire</span>";
             } else {
               objective.innerHTML = "Tutorial 3/3 · Shelter <span>Follow the warm light to the Ranger's Cabin</span>";
+            }
+          } else if (selectedLevel === 2) {
+            if (beaconActivated) {
+              objective.innerHTML = `Rescue en route (${Math.ceil(rescueTimer)}s) <span>Hold out until the rescue team arrives</span>`;
+            } else if (resourcesCollected < 3) {
+              objective.innerHTML = `Final Mission (${resourcesCollected}/3 supplies) <span>Collect 3 supplies to power the rescue beacon</span>`;
+            } else {
+              objective.innerHTML = "Activate Rescue Beacon <span>Reach the glowing beacon near the ridge</span>";
             }
           } else {
             objective.innerHTML = "Find the ranger's cabin <span>Follow the warm light through the trees</span>";
@@ -1616,6 +1670,8 @@
         stamina = 100;
         elapsed = 0;
         tutorialStep = 0;
+        beaconActivated = false;
+        rescueTimer = 20;
         survivalTimer.textContent = formatTime(timeRemaining);
         scoreValue.textContent = "0";
         resourcesValue.textContent = "0";
