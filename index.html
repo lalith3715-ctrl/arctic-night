@@ -1334,7 +1334,7 @@
           const visRadius = selectedLevel === 1 ? Math.min(width, height) * 0.34 : Math.min(width, height) * 0.25;
           const fog = ctx.createRadialGradient(px, py, visRadius * 0.35, px, py, visRadius);
           fog.addColorStop(0, "rgba(190, 212, 222, 0)");
-          fog.addColorStop(1, selectedLevel === 1 ? "rgba(175, 200, 212, .62)" : "rgba(165, 192, 208, .78)");
+          fog.addColorStop(1, selectedLevel === 1 ? "rgba(175, 200, 212, .62)" : "rgba(4, 10, 18, .92)");
           ctx.fillStyle = fog;
           ctx.fillRect(0, 0, width, height);
         }
