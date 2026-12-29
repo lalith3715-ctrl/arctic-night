@@ -912,6 +912,11 @@
         }
       }
 
+      function activeHeatSources() {
+        const limit = selectedLevel === 0 ? heatSources.length : selectedLevel === 1 ? 4 : 3;
+        return heatSources.slice(0, limit);
+      }
+
       function drawHeatSource(source) {
         const flicker = Math.sin(elapsed * 9 + source.x) * 3;
         const glow = ctx.createRadialGradient(source.x, source.y, 4, source.x, source.y, source.radius + flicker);
@@ -1121,7 +1126,7 @@
         icePatches.forEach(drawIcePatch);
         coldZones.forEach(drawColdZone);
         rocks.forEach(drawRock);
-        heatSources.forEach(drawHeatSource);
+        activeHeatSources().forEach(drawHeatSource);
         supplies.forEach(drawSupply);
         trees.forEach(drawTree);
         snowstorms.forEach(drawSnowstorm);
@@ -1421,7 +1426,7 @@
         const inStorm = selectedLevel >= 1 && snowstorms.some((s) => Math.hypot(player.x - s.x, player.y - s.y) < s.r);
         const inColdZone = selectedLevel >= 1 && coldZones.some((z) => Math.hypot(player.x - z.x, player.y - z.y) < z.r);
         const sheltered = Math.hypot(player.x - cabin.x, player.y - cabin.y) < 105;
-        const nearHeat = heatSources.find((s) => Math.hypot(player.x - s.x, player.y - s.y) < s.radius);
+        const nearHeat = activeHeatSources().find((s) => Math.hypot(player.x - s.x, player.y - s.y) < s.radius);
         if (nearHeat && !nearHeat.discovered) {
           nearHeat.discovered = true;
           score += 100;
