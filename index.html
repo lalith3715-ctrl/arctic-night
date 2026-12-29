@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,11 +16,20 @@
       text-rendering: optimizeLegibility;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
-    body { margin: 0; min-width: 320px; min-height: 100vh; overflow: hidden; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow: hidden;
+    }
 
-    button { font: inherit; }
+    button {
+      font: inherit;
+    }
 
     .world {
       position: relative;
@@ -130,7 +140,11 @@
       text-shadow: 0 5px 28px rgba(3, 10, 17, .3);
     }
 
-    h1 span { display: block; color: #b8dce2; font-style: italic; }
+    h1 span {
+      display: block;
+      color: #b8dce2;
+      font-style: italic;
+    }
 
     .description {
       max-width: 370px;
@@ -158,13 +172,22 @@
       transition: background .2s, transform .2s;
     }
 
-    .start-button:hover { transform: translateY(-2px); background: white; }
-    .start-button:focus-visible, .icon-button:focus-visible, .touch-controls button:focus-visible {
+    .start-button:hover {
+      transform: translateY(-2px);
+      background: white;
+    }
+
+    .start-button:focus-visible,
+    .icon-button:focus-visible,
+    .touch-controls button:focus-visible {
       outline: 2px solid #c1edf0;
       outline-offset: 4px;
     }
 
-    .arrow { font-size: 17px; font-weight: 400; }
+    .arrow {
+      font-size: 17px;
+      font-weight: 400;
+    }
 
     .intro-hint {
       margin: 17px 0 0;
@@ -181,7 +204,9 @@
       pointer-events: none;
     }
 
-    .game-hud.visible { display: block; }
+    .game-hud.visible {
+      display: block;
+    }
 
     .status-card {
       position: absolute;
@@ -195,7 +220,8 @@
       backdrop-filter: blur(10px);
     }
 
-    .status-heading, .meter-label {
+    .status-heading,
+    .meter-label {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -225,7 +251,10 @@
       text-transform: uppercase;
     }
 
-    .meter-label strong { color: #f1f5f6; font-size: 10px; }
+    .meter-label strong {
+      color: #f1f5f6;
+      font-size: 10px;
+    }
 
     .meter {
       height: 3px;
@@ -240,7 +269,9 @@
       transition: width .25s, background .25s;
     }
 
-    .meter-fill.low { background: #f0ad83; }
+    .meter-fill.low {
+      background: #f0ad83;
+    }
 
     .objective {
       position: absolute;
@@ -317,7 +348,9 @@
       backdrop-filter: blur(5px);
     }
 
-    .overlay.visible { display: flex; }
+    .overlay.visible {
+      display: flex;
+    }
 
     .dialog {
       width: min(420px, 100%);
@@ -328,7 +361,9 @@
       text-align: center;
     }
 
-    .dialog .eyebrow { justify-content: center; }
+    .dialog .eyebrow {
+      justify-content: center;
+    }
 
     .dialog h2 {
       margin: 0;
@@ -364,23 +399,80 @@
       touch-action: none;
     }
 
-    .touch-controls [data-key="ArrowUp"] { grid-column: 2; }
-    .touch-controls [data-key="ArrowLeft"] { grid-column: 1; grid-row: 2; }
-    .touch-controls [data-key="ArrowDown"] { grid-column: 2; grid-row: 2; }
-    .touch-controls [data-key="ArrowRight"] { grid-column: 3; grid-row: 2; }
+    .touch-controls [data-key="ArrowUp"] {
+      grid-column: 2;
+    }
 
-    .is-playing .intro { opacity: 0; pointer-events: none; transform: translateY(-38%); }
-    .is-playing .touch-controls { display: grid; }
+    .touch-controls [data-key="ArrowLeft"] {
+      grid-column: 1;
+      grid-row: 2;
+    }
 
-    @media (pointer: coarse), (max-width: 700px) {
-      .topbar { padding: 20px 22px; }
-      .chapter { font-size: 8px; }
-      .intro { left: 8%; transform: translateY(-35%); }
-      .description { max-width: 300px; font-size: 13px; }
-      .status-card { top: 78px; left: 16px; width: 170px; padding: 12px; }
-      .objective { top: auto; right: 15px; bottom: 111px; left: auto; max-width: 48vw; transform: none; text-align: right; }
-      .icon-button { top: 78px; right: 18px; }
-      .bottom-hint { display: none; }
+    .touch-controls [data-key="ArrowDown"] {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .touch-controls [data-key="ArrowRight"] {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .is-playing .intro {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-38%);
+    }
+
+    .is-playing .touch-controls {
+      display: grid;
+    }
+
+    @media (pointer: coarse),
+    (max-width: 700px) {
+      .topbar {
+        padding: 20px 22px;
+      }
+
+      .chapter {
+        font-size: 8px;
+      }
+
+      .intro {
+        left: 8%;
+        transform: translateY(-35%);
+      }
+
+      .description {
+        max-width: 300px;
+        font-size: 13px;
+      }
+
+      .status-card {
+        top: 78px;
+        left: 16px;
+        width: 170px;
+        padding: 12px;
+      }
+
+      .objective {
+        top: auto;
+        right: 15px;
+        bottom: 111px;
+        left: auto;
+        max-width: 48vw;
+        transform: none;
+        text-align: right;
+      }
+
+      .icon-button {
+        top: 78px;
+        right: 18px;
+      }
+
+      .bottom-hint {
+        display: none;
+      }
     }
 
     .menu-actions {
@@ -503,14 +595,23 @@
     }
 
     @media (max-width: 640px) {
-      .level-grid { grid-template-columns: 1fr; }
+      .level-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
+
 <body>
   <main class="world" id="world">
     <canvas id="scene" aria-label="Snow-covered Arctic wilderness at night"></canvas>
@@ -522,7 +623,8 @@
     <section class="intro" aria-labelledby="title">
       <p class="eyebrow">A survival story</p>
       <h1 id="title">Arctic <span>Night</span></h1>
-      <p class="description">The storm took the trail. The cold is closing in. Find the shelter before the last of your warmth disappears.</p>
+      <p class="description">The storm took the trail. The cold is closing in. Find the shelter before the last of your
+        warmth disappears.</p>
       <div class="menu-actions">
         <button class="start-button" id="start">Play <span class="arrow" aria-hidden="true">→</span></button>
         <button class="menu-button" id="level-select-btn" type="button">Levels</button>
@@ -562,13 +664,19 @@
       <div class="status-card">
         <div class="status-heading">Field status <span class="condition" id="condition">EXPOSED</span></div>
         <div class="meter-label"><span>Body warmth</span><strong id="warmth-value">100%</strong></div>
-        <div class="meter"><div class="meter-fill" id="warmth-bar"></div></div>
+        <div class="meter">
+          <div class="meter-fill" id="warmth-bar"></div>
+        </div>
         <div class="meter-label"><span>Stamina</span><strong id="stamina-value">100%</strong></div>
-        <div class="meter"><div class="meter-fill" id="stamina-bar"></div></div>
+        <div class="meter">
+          <div class="meter-fill" id="stamina-bar"></div>
+        </div>
       </div>
-      <div class="objective" id="objective">Find the ranger's cabin <span>Follow the warm light through the trees</span></div>
+      <div class="objective" id="objective">Find the ranger's cabin <span>Follow the warm light through the trees</span>
+      </div>
       <button class="icon-button" id="pause" aria-label="Pause game">Ⅱ</button>
-      <div class="bottom-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;·&nbsp; <kbd>Shift</kbd> sprint</div>
+      <div class="bottom-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;·&nbsp; <kbd>Shift</kbd>
+        sprint</div>
     </section>
 
     <div class="touch-controls" id="touch-controls" aria-label="Movement controls">
@@ -627,6 +735,7 @@
       let trees = [];
       let rocks = [];
       let icePatches = [];
+      let heatSources = [];
       let started = false;
       let paused = true;
       let ended = false;
@@ -655,6 +764,7 @@
         trees = makeTrees();
         rocks = makeRocks();
         icePatches = makeIcePatches();
+        heatSources = makeHeatSources();
         flakes.length = 0;
         for (let i = 0; i < 100; i++) flakes.push(makeFlake(true));
       }
@@ -665,6 +775,72 @@
           value = (value * 1664525 + 1013904223) >>> 0;
           return value / 4294967296;
         };
+      }
+
+      function makeHeatSources() {
+        const random = randomGenerator(6042);
+        const result = [];
+        for (let i = 0; i < 6; i++) {
+          const t = (i + 1) / 7;
+          const x = worldWidth * (0.18 + t * 0.62) + (random() - 0.5) * 180;
+          const y = worldHeight * (0.25 + random() * 0.5);
+          if (Math.hypot(x - cabin.x, y - cabin.y) < 160) continue;
+          result.push({
+            x,
+            y,
+            type: i % 2 === 0 ? "campfire" : "lantern",
+            radius: i % 2 === 0 ? 90 : 72,
+            rate: i % 2 === 0 ? 15 : 10
+          });
+        }
+        return result;
+      }
+
+      function drawHeatSource(source) {
+        const flicker = Math.sin(elapsed * 9 + source.x) * 3;
+        const glow = ctx.createRadialGradient(source.x, source.y, 4, source.x, source.y, source.radius + flicker);
+        glow.addColorStop(0, "rgba(255, 196, 112, .55)");
+        glow.addColorStop(0.5, "rgba(232, 138, 68, .22)");
+        glow.addColorStop(1, "rgba(232, 138, 68, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(source.x, source.y, source.radius + flicker, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (source.type === "campfire") {
+          // Logs
+          ctx.strokeStyle = "#4a2e1f";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(source.x - 10, source.y + 4);
+          ctx.lineTo(source.x + 10, source.y - 2);
+          ctx.moveTo(source.x - 10, source.y - 2);
+          ctx.lineTo(source.x + 10, source.y + 4);
+          ctx.stroke();
+
+          // Flame
+          ctx.fillStyle = "#ff8c3b";
+          ctx.beginPath();
+          ctx.arc(source.x, source.y - 4 + flicker * 0.25, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffe08a";
+          ctx.beginPath();
+          ctx.arc(source.x, source.y - 5 + flicker * 0.3, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Warm lantern post
+          ctx.strokeStyle = "#3a454d";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(source.x, source.y + 6);
+          ctx.lineTo(source.x, source.y - 16);
+          ctx.stroke();
+          ctx.fillStyle = "#ffd88a";
+          ctx.beginPath();
+          ctx.arc(source.x, source.y - 17, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       function makeRocks() {
@@ -828,6 +1004,7 @@
         }
         icePatches.forEach(drawIcePatch);
         rocks.forEach(drawRock);
+        heatSources.forEach(drawHeatSource);
         trees.forEach(drawTree);
         drawCabin();
         drawPlayer();
@@ -1073,12 +1250,18 @@
         player.y = Math.max(18, Math.min(worldHeight - 18, player.y + player.vy * delta));
 
         const sheltered = Math.hypot(player.x - cabin.x, player.y - cabin.y) < 105;
+        const nearHeat = heatSources.find((s) => Math.hypot(player.x - s.x, player.y - s.y) < s.radius);
         if (sheltered) {
           warmth = Math.min(100, warmth + 24 * delta);
           stamina = Math.min(100, stamina + 30 * delta);
           condition.textContent = "SHELTERED";
           objective.innerHTML = "You made it through the whiteout <span>The cabin is warm. Take a moment to recover.</span>";
           if (warmth >= 99) finish(true);
+        } else if (nearHeat) {
+          warmth = Math.min(100, warmth + nearHeat.rate * delta);
+          stamina = Math.min(100, stamina + 18 * delta);
+          condition.textContent = "WARMING";
+          objective.innerHTML = "Rest by the heat <span>Recovering body warmth before heading back out</span>";
         } else {
           const coldMultiplier = LEVELS[selectedLevel].coldRate;
           warmth = Math.max(0, warmth - (keys.has("Shift") ? 3.9 : 2.6) * coldMultiplier * delta);
@@ -1233,4 +1416,5 @@
     })();
   </script>
 </body>
+
 </html>
