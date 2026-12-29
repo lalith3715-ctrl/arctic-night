@@ -1593,23 +1593,32 @@
       function finish(won) {
         ended = true;
         paused = true;
-        if (won) score += 500;
+        if (won) {
+          score += 500;
+          completedLevels.add(selectedLevel);
+        }
         const finalScore = Math.floor(score);
+        if (won) totalScore += finalScore;
         scoreValue.textContent = finalScore;
+        const survivalTime = formatTime(elapsed);
+        const completedCount = completedLevels.size;
+        const isFinalVictory = won && (selectedLevel === 2 || completedCount === LEVELS.length);
         overlay.classList.add("visible");
-        dialogEyebrow.textContent = won
-          ? (selectedLevel === 1 ? "Chapter two complete" : selectedLevel === 2 ? "Chapter three complete" : "Chapter one complete")
-          : "The cold got there first";
-        dialogTitle.textContent = won
-          ? (selectedLevel === 1 ? "Blizzard survived." : "Safe, for now.")
-          : "Lost to the night.";
+        dialogEyebrow.textContent = isFinalVictory
+          ? "Game complete"
+          : won
+            ? (selectedLevel === 1 ? "Chapter two complete" : "Chapter one complete")
+            : "The cold got there first";
+        dialogTitle.textContent = isFinalVictory
+          ? "You survived the Arctic Night."
+          : won
+            ? (selectedLevel === 1 ? "Blizzard survived." : "Safe, for now.")
+            : "Lost to the night.";
         dialogCopy.textContent = won
-          ? (selectedLevel === 1
-              ? `You braved the blizzard and reached the rescue location. Final Score: ${finalScore}.`
-              : `You found shelter before the storm could take everything. Final Score: ${finalScore}.`)
-          : `The ranger's cabin was just beyond the trees. Final Score: ${finalScore}.`;
-        resumeButton.innerHTML = 'Play again <span class="arrow" aria-hidden="true">→</span>';
-        resumeButton.setAttribute("aria-label", "Play again");
+          ? `Total Score: ${totalScore} · Survival Time: ${survivalTime} · Completed Levels: ${completedCount}/3`
+          : `Score: ${finalScore} · Survival Time: ${survivalTime} · Completed Levels: ${completedCount}/3`;
+        resumeButton.innerHTML = (isFinalVictory ? "Restart" : "Play again") + ' <span class="arrow" aria-hidden="true">→</span>';
+        resumeButton.setAttribute("aria-label", isFinalVictory ? "Restart" : "Play again");
       }
 
       const LEVELS = [
@@ -1618,6 +1627,8 @@
         { name: "03 · Polar Storm", chapter: "Field Journal · 03 / Polar Storm", hint: "Chapter three · Polar Storm", coldRate: 1.75 }
       ];
       let selectedLevel = 0;
+      let totalScore = 0;
+      const completedLevels = new Set();
 
       function selectLevel(index) {
         selectedLevel = index;
